@@ -1,0 +1,43 @@
+{
+  // "name" must match the Worker name shown in the Cloudflare dashboard.
+  "name": "keepping",
+  "main": "worker/index.js",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  // Every minute: ping each monitoring website whose 10/6/9/7 interval is up.
+  "triggers": {
+    "crons": ["* * * * *"]
+  },
+  // Run state (last results, next run times, failure counts). Create it once with
+  // `npx wrangler d1 create keepping-state` and paste the database_id here.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "keepping-state",
+      "database_id": "YOUR_D1_DATABASE_ID"
+    }
+  ],
+  // Down/up alert emails via Cloudflare Email Routing. The recipient (ALERT_TO)
+  // must be a verified destination address; set it with `npx wrangler secret put ALERT_TO`.
+  "send_email": [
+    {
+      "name": "ALERT_EMAIL"
+    }
+  ],
+  // The GITHUB_ and SITES_ values are only used when the GITHUB_TOKEN secret is set.
+  // Set secrets with `npx wrangler secret put <NAME>`, never here.
+  "vars": {
+    "ALERT_FROM": "keepping@your-domain.com",
+    "GITHUB_REPO": "your-github-user/your-repo",
+    "GITHUB_BRANCH": "main",
+    "SITES_PATH": "data/sites.json"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

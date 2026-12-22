@@ -1,0 +1,24 @@
+name: streamlit-wake
+
+# Streamlit Community Cloud ignores plain HTTP pings, so the Worker cron cannot keep
+# those apps awake. This opens every *.streamlit.app site from data/sites.json in a
+# headless browser. Streamlit sleeps apps after ~12 h without a visit, so every 6 h is
+# enough (~4 runs a day x ~2 min ≈ 240 Actions minutes a month).
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      # Installed here rather than in package.json so the Worker build stays small.
+      - run: npm install --no-save playwright@1.48.2
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/wake-streamlit.mjs

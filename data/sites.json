@@ -1,0 +1,12 @@
+{
+  "sites": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "name": "Example site",
+      "url": "https://example.com/",
+      "monitoring": false,
+      "sequence": [10, 6, 9, 7],
+      "createdAt": 1700000000000
+    }
+  ]
+}
